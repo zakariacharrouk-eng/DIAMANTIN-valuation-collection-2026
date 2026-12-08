@@ -15,9 +15,9 @@ const num = v => { if(v==null || v==='') return null; if(typeof v==='number') re
 const LS = { get(k,d){ try{ const v = localStorage.getItem(k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
 const CRIT = [
   ['prix','PRIX','Comment évaluez-vous le positionnement du prix par rapport à la clientèle de votre magasin ?', ['Beaucoup trop cher','Trop cher','Acceptable','Bien positionné','Très attractif']],
-  ['qualite','QUALITÉ','Comment jugez-vous la qualité globale de l\'article et de ses finitions ?',['Trés Bonne Qualité','Bonne Qualité','Acceptable','Mauvaise Qualié','Très Mauvaise Qualité']],
-  ['matiere','MATIÈRE','Comment évaluez-vous la matière, son toucher, son confort et sa qualité perçue ?',['Trés bonne Matière','Bonne Matière','Acceptable','Mauvaise matière','Très Mauvaise Matière']],
-  ['couleur','COULEUR','Comment jugez-vous le choix et l\'attractivité de la couleur ?',['Trés bonne Couleurs','Bonne couleurs','Acceptable','Mauvaise couleurs','Couleur Innaproprié']];
+  ['qualite','QUALITÉ','Comment jugez-vous la qualité globale de l\'article et de ses finitions ?', ['Très mauvaise qualité','Mauvaise qualité','Acceptable','Bonne qualité','Très bonne qualité']],
+  ['matiere','MATIÈRE','Comment évaluez-vous la matière, son toucher, son confort et sa qualité perçue ?', ['Très mauvaise matière','Mauvaise matière','Acceptable','Bonne matière','Très bonne matière']],
+  ['couleur','COULEUR','Comment jugez-vous le choix et l\'attractivité de la couleur ?', ['Couleur inappropriée','Mauvaises couleurs','Acceptable','Bonnes couleurs','Très bonnes couleurs']]];
 const SCALE = ['Très insuffisant','Insuffisant','Moyen','Bon','Excellent'];
 const DEF = {topMin:4, topReco:70, flopMax:2.75, flopReco:40, weak:3, minN:1};
 const CLS = {top:['TOP','c-top'], mid:['À AMÉLIORER','c-mid'], flop:['FLOP','c-flop'], na:['Trop peu d\'avis','']};
@@ -416,7 +416,7 @@ $('#x-syn').onclick = async e => { const b = e.currentTarget; try{ await loadLib
 const pdfTxt = s => String(s ?? '').replace(/[—–]/g,'-').replace(/[«»]/g,'"').replace(/[’]/g,"'").replace(/…/g,'...').replace(/≥/g,'>=').replace(/[^\x20-\xFF\n]/g,'');
 $('#x-pdf').onclick = async e => { const b = e.currentTarget;
   try{ await loadLib(JSPDF_URL); await loadLib(AT_URL); }catch(x){ return status('La bibliothèque PDF n\'a pas pu être chargée.'); }
-  const { jsPDF } = window.jspdf, d = new jsPDF({unit:'mm', format:'a4'}), r = R, G = [28,74,66], O = [168,121,74], W = 210;
+  const { jsPDF } = window.jspdf, d = new jsPDF({unit:'mm', format:'a4'}), r = R, G = [138,101,52], O = [200,160,105], W = 210;
   let y = 0;
   const head = t => { if(y > 250){ d.addPage(); y = 18; } d.setFont('helvetica','bold'); d.setFontSize(13); d.setTextColor(...G); d.text(pdfTxt(t), 14, y); y += 2; d.setDrawColor(...O); d.line(14, y, 196, y); y += 6; d.setTextColor(30); d.setFont('helvetica','normal'); d.setFontSize(9.5); };
   d.setFillColor(...G); d.rect(0,0,W,34,'F'); d.setTextColor(255); d.setFont('helvetica','bold'); d.setFontSize(22); d.text('DIAMANTINE', 14, 16); d.setFont('helvetica','normal'); d.setFontSize(11); d.text(pdfTxt('Rapport d\'analyse — évaluation des articles par les gérantes'), 14, 25);

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DIAMANTINE — Évaluation des collections</title>
+<link rel="icon" href="logo-diamantine.png">
 <meta name="robots" content="noindex"><meta name="x-claude-search" content="Application d'évaluation des articles d'une collection de mode par les gérantes de magasins : fiche article avec photo, notation de 1 à 5 sur le prix, la qualité, la matière et la couleur, recommandation et commentaire. Un espace d'administration gère le catalogue, l'import Excel et les magasins, et un tableau de bord classe les articles TOP, À AMÉLIORER et FLOP avec graphiques, heatmap et exports Excel et PDF.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
@@ -13,7 +14,7 @@
    PICTURE: la photo de l'article, grande, au centre de chaque fiche ; frise d'étoiles à 8 branches.
    COLOUR+TYPE: blanc, vert zellige profond, or sable du BOOK ; Marcellus (titres) + Jost (texte).
    LAYOUT: barre d'onglets, fiche photo | notation, tableaux de bord en bandes pleine largeur. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121413);--soft:light-dark(#f6f3ee,#1b1e1c);--line:light-dark(#e6dfd4,#2e3330);--ink:light-dark(#22201d,#ece8e1);--mute:light-dark(#6f685f,#a39d93);--green:light-dark(#1c4a42,#3f8f80);--green-ink:#fff;--gold:light-dark(#a8794a,#d2a676);--gold-soft:light-dark(#f3e8da,#2c2620);--top:light-dark(#1f7a5a,#4cc08f);--mid:light-dark(#b9832c,#e0ad55);--flop:light-dark(#b23a3a,#e07070)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121413);--soft:light-dark(#f6f3ee,#1b1e1c);--line:light-dark(#e6dfd4,#2e3330);--ink:light-dark(#22201d,#ece8e1);--mute:light-dark(#6f685f,#a39d93);--green:light-dark(#8a6534,#d6b07a);--green-ink:light-dark(#fff,#1d150b);--gold:light-dark(#b8915f,#d9b98c);--gold-soft:light-dark(#f6ecdc,#2e2619);--top:light-dark(#1f7a5a,#4cc08f);--mid:light-dark(#b9832c,#e0ad55);--flop:light-dark(#b23a3a,#e07070)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
@@ -29,21 +30,22 @@ button,input,select,textarea{font:inherit;color:inherit}
 </head>
 <body>
 <style>
-header{background:var(--green);color:#fff;position:relative;overflow:hidden}
-header .in{max-width:1240px;margin:0 auto;padding:18px max(4vw,14px) 0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px;position:relative}
-.brand{display:flex;flex-direction:column;padding-bottom:14px}
-.brand b{font-family:Marcellus,serif;font-weight:400;font-size:clamp(26px,4vw,36px);letter-spacing:.18em}
-.brand span{font-size:14px;opacity:.8}
+header{background:linear-gradient(115deg,#a37743 0%,#d8b885 48%,#b8915f 100%);color:#2a1d0e;position:relative;overflow:hidden}
+header .in{max-width:1240px;margin:0 auto;padding:16px max(4vw,14px) 0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px;position:relative}
+.brand{display:flex;flex-direction:column;gap:6px;padding-bottom:14px}
+.logo-card{display:inline-flex;background:#fff;border-radius:12px;padding:8px 16px;box-shadow:0 2px 10px rgba(70,45,10,.18);align-self:flex-start}
+.logo-card img{height:clamp(38px,6vw,54px);width:auto;display:block}
+.brand .sub{font-size:14px;font-weight:500;color:#3a2a14}
 nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
-nav a{color:#fff;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:500;opacity:.82;min-height:44px}
+nav a{color:#2a1d0e;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:500;opacity:.82;min-height:44px}
 nav a[aria-current]{background:var(--bg);color:var(--ink);opacity:1}
-.frieze{position:absolute;inset:0;opacity:.13;pointer-events:none}
+.frieze{position:absolute;inset:0;opacity:.22;pointer-events:none}
 #status{font-size:13px;padding:6px max(4vw,14px);background:var(--gold-soft);color:var(--ink)}
 </style>
 <header>
- <svg class="frieze" aria-hidden="true"><defs><pattern id="kh" width="56" height="56" patternUnits="userSpaceOnUse"><g fill="none" stroke="#fff" stroke-width="1.2" transform="translate(28 28)"><rect x="-13" y="-13" width="26" height="26"/><rect x="-13" y="-13" width="26" height="26" transform="rotate(45)"/><circle r="5"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#kh)"/></svg>
+ <svg class="frieze" aria-hidden="true"><defs><pattern id="kh" width="56" height="56" patternUnits="userSpaceOnUse"><g fill="none" stroke="#fff" stroke-width="1.4" transform="translate(28 28)"><rect x="-13" y="-13" width="26" height="26"/><rect x="-13" y="-13" width="26" height="26" transform="rotate(45)"/><circle r="5"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#kh)"/></svg>
  <div class="in">
-  <div class="brand"><b>DIAMANTINE</b><span>Évaluation des collections 2026</span></div>
+  <div class="brand"><span class="logo-card"><img src="logo-diamantine.png" alt="DIAMANTINE — Pure création marocaine" width="701" height="169"></span><span class="sub">Évaluation des collections 2026</span></div>
   <nav id="nav">
    <a href="#gerante" data-v="gerante">Espace Gérante</a>
    <a href="#dashboard" data-v="dashboard" class="adm hide">Tableau de bord</a>
@@ -95,7 +97,7 @@ label.f{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:15p
 .prog i{display:block;height:100%;background:var(--gold);transition:width .3s}
 .strip{display:flex;gap:6px;overflow-x:auto;padding:8px 0 12px;scroll-snap-type:x proximity}
 .strip button{flex:none;width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:13px;scroll-snap-align:center}
-.strip button.ok{background:var(--green);color:#fff;border-color:var(--green)}.strip button.part{background:var(--gold-soft);border-color:var(--gold)}
+.strip button.ok{background:var(--green);color:var(--green-ink);border-color:var(--green)}.strip button.part{background:var(--gold-soft);border-color:var(--gold)}
 .strip button[aria-current]{outline:3px solid var(--gold);outline-offset:1px}
 .sheet{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
 @media(max-width:820px){.sheet{grid-template-columns:minmax(0,1fr)}}
@@ -112,7 +114,7 @@ dl.specs dt{color:var(--mute)}dl.specs dd{margin:0;font-weight:500}
 .sc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .sc button{min-height:54px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;padding:4px 2px}
 .sc button b{font-size:19px}.sc button small{font-size:11px;color:var(--mute);text-align:center}
-.sc button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}.sc button[aria-pressed=true] small{color:#dfeee9}
+.sc button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--green-ink)}.sc button[aria-pressed=true] small{color:inherit;opacity:.85}
 .yn{display:flex;gap:8px}.yn button{flex:1;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;font-weight:600}
 .yn button[aria-pressed=true][data-v=oui]{background:var(--top);border-color:var(--top);color:#fff}.yn button[aria-pressed=true][data-v=non]{background:var(--flop);border-color:var(--flop);color:#fff}
 .evnav{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px max(4vw,14px);display:flex;gap:10px;align-items:center;justify-content:space-between;z-index:5}
