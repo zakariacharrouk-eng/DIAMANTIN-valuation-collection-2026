@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DIAMANTINE — Évaluation des collections</title>
+<meta name="robots" content="noindex"><meta name="x-claude-search" content="Application d'évaluation des articles d'une collection de mode par les gérantes de magasins : fiche article avec photo, notation de 1 à 5 sur le prix, la qualité, la matière et la couleur, recommandation et commentaire. Un espace d'administration gère le catalogue, l'import Excel et les magasins, et un tableau de bord classe les articles TOP, À AMÉLIORER et FLOP avec graphiques, heatmap et exports Excel et PDF.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sobre, raffiné, professionnel — un outil de travail pour un réseau de boutiques.
+   IDEA: le carnet de collection d'une maison de couture beldi : fiches, étiquettes, zellige.
+   PICTURE: la photo de l'article, grande, au centre de chaque fiche ; frise d'étoiles à 8 branches.
+   COLOUR+TYPE: blanc, vert zellige profond, or sable du BOOK ; Marcellus (titres) + Jost (texte).
+   LAYOUT: barre d'onglets, fiche photo | notation, tableaux de bord en bandes pleine largeur. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121413);--soft:light-dark(#f6f3ee,#1b1e1c);--line:light-dark(#e6dfd4,#2e3330);--ink:light-dark(#22201d,#ece8e1);--mute:light-dark(#6f685f,#a39d93);--green:light-dark(#1c4a42,#3f8f80);--green-ink:#fff;--gold:light-dark(#a8794a,#d2a676);--gold-soft:light-dark(#f3e8da,#2c2620);--top:light-dark(#1f7a5a,#4cc08f);--mid:light-dark(#b9832c,#e0ad55);--flop:light-dark(#b23a3a,#e07070)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px)}.wrap{max-width:1240px;margin:0 auto}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-weight:500}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.sc button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn.pri{background:var(--green);border-color:var(--green);color:var(--green-ink)}.btn.gold{background:var(--gold);border-color:var(--gold);color:#fff}.btn.sm{min-height:36px;padding:0 12px;font-size:14px}.btn:disabled{opacity:.45;cursor:default}
+.scroll{overflow-x:auto}.mute{color:var(--mute)}.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--green);color:#fff;position:relative;overflow:hidden}
+header .in{max-width:1240px;margin:0 auto;padding:18px max(4vw,14px) 0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px;position:relative}
+.brand{display:flex;flex-direction:column;padding-bottom:14px}
+.brand b{font-family:Marcellus,serif;font-weight:400;font-size:clamp(26px,4vw,36px);letter-spacing:.18em}
+.brand span{font-size:14px;opacity:.8}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav a{color:#fff;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:500;opacity:.82;min-height:44px}
+nav a[aria-current]{background:var(--bg);color:var(--ink);opacity:1}
+.frieze{position:absolute;inset:0;opacity:.13;pointer-events:none}
+#status{font-size:13px;padding:6px max(4vw,14px);background:var(--gold-soft);color:var(--ink)}
+</style>
+<header>
+ <svg class="frieze" aria-hidden="true"><defs><pattern id="kh" width="56" height="56" patternUnits="userSpaceOnUse"><g fill="none" stroke="#fff" stroke-width="1.2" transform="translate(28 28)"><rect x="-13" y="-13" width="26" height="26"/><rect x="-13" y="-13" width="26" height="26" transform="rotate(45)"/><circle r="5"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#kh)"/></svg>
+ <div class="in">
+  <div class="brand"><b>DIAMANTINE</b><span>Évaluation des collections 2026</span></div>
+  <nav id="nav">
+   <a href="#gerante" data-v="gerante">Espace Gérante</a>
+   <a href="#dashboard" data-v="dashboard" class="adm hide">Tableau de bord</a>
+   <a href="#admin" data-v="admin" class="adm hide">Administration</a>
+  </nav>
+ </div>
+</header>
+<div id="status" class="hide"></div>
+
+<style>
+.idcard{max-width:760px;margin:0 auto}
+.idcard h1{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin:22px 0}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}}
+label.f{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:15px}
+.f input,.f select,.f textarea,input.in,select.in{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);font-size:16px}
+.f textarea{min-height:90px;resize:vertical}
+.colls{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:8px}
+.coll{border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;background:var(--bg);text-align:left;display:flex;flex-direction:column;gap:2px;min-height:64px}
+.coll[aria-pressed=true]{border-color:var(--green);box-shadow:inset 0 0 0 2px var(--green)}
+.coll small{color:var(--mute)}
+.note{background:var(--soft);border-radius:12px;padding:12px 16px;font-size:15px}
+</style>
+<main id="v-gerante">
+ <section class="band" id="g-id">
+  <div class="idcard">
+   <h1>Bienvenue dans l'espace Gérante</h1>
+   <p class="mute">Renseignez votre magasin puis choisissez la collection à évaluer. Vos réponses sont enregistrées automatiquement : vous pouvez fermer l'application et reprendre plus tard.</p>
+   <form id="idform" autocomplete="on">
+    <div class="grid2">
+     <label class="f">Nom de la gérante<input id="i-gerante" required placeholder="Prénom et nom"></label>
+     <label class="f">Magasin<select id="i-store"></select><input id="i-store-free" class="hide" placeholder="Nom du magasin"></label>
+     <label class="f">Ville / localisation<input id="i-ville" required placeholder="Ville"></label>
+     <label class="f">Date de l'évaluation<input id="i-date" type="date" required></label>
+     <label class="f hide" id="i-code-wrap">Code d'accès du magasin<input id="i-code" autocomplete="off" autocapitalize="characters" placeholder="Communiqué par l'équipe Produit"></label>
+    </div>
+    <div class="f" style="font-weight:500">Collection / thème concerné</div>
+    <div class="colls" id="i-colls" role="group" aria-label="Collections"></div>
+    <p id="i-err" class="mute" role="alert"></p>
+    <button class="btn pri" id="i-go" type="submit">Commencer l'évaluation</button>
+   </form>
+  </div>
+ </section>
+
+<style>
+.evhead{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.evhead .who{font-size:14px;color:var(--mute)}
+.prog{height:10px;background:var(--soft);border-radius:6px;overflow:hidden;margin:6px 0 4px}
+.prog i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:8px 0 12px;scroll-snap-type:x proximity}
+.strip button{flex:none;width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:13px;scroll-snap-align:center}
+.strip button.ok{background:var(--green);color:#fff;border-color:var(--green)}.strip button.part{background:var(--gold-soft);border-color:var(--gold)}
+.strip button[aria-current]{outline:3px solid var(--gold);outline-offset:1px}
+.sheet{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+@media(max-width:820px){.sheet{grid-template-columns:minmax(0,1fr)}}
+.photo{background:var(--soft);border-radius:14px;overflow:hidden;position:relative;cursor:zoom-in}@media(min-width:821px){.photo{position:sticky;top:12px}}
+.photo img{width:100%;display:block;aspect-ratio:595/850;object-fit:contain}
+.photo .zoomhint{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;padding:4px 10px;border-radius:20px}
+.pid h2{font-size:clamp(26px,3.4vw,38px)}
+.ref{display:inline-block;font-size:13px;letter-spacing:.04em;background:var(--gold-soft);color:var(--gold);padding:3px 10px;border-radius:20px;margin-bottom:8px;font-weight:600}
+dl.specs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:14px 0 18px;font-size:15px}
+dl.specs dt{color:var(--mute)}dl.specs dd{margin:0;font-weight:500}
+.crit{border-top:1px solid var(--line);padding:14px 0}
+.crit h3{font-family:Jost,sans-serif;font-weight:600;font-size:15px;letter-spacing:.02em;color:var(--green)}
+.crit p{margin:2px 0 10px;font-size:15px}
+.sc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.sc button{min-height:54px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;padding:4px 2px}
+.sc button b{font-size:19px}.sc button small{font-size:11px;color:var(--mute);text-align:center}
+.sc button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}.sc button[aria-pressed=true] small{color:#dfeee9}
+.yn{display:flex;gap:8px}.yn button{flex:1;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;font-weight:600}
+.yn button[aria-pressed=true][data-v=oui]{background:var(--top);border-color:var(--top);color:#fff}.yn button[aria-pressed=true][data-v=non]{background:var(--flop);border-color:var(--flop);color:#fff}
+.evnav{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px max(4vw,14px);display:flex;gap:10px;align-items:center;justify-content:space-between;z-index:5}
+.saved{font-size:13px;color:var(--mute);text-align:center}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:50;display:flex;align-items:center;justify-content:center;padding:10px;cursor:zoom-out}
+.lb img{max-width:100%;max-height:100%;object-fit:contain}
+</style>
+ <section id="g-eval" class="hide">
+  <div class="band" style="padding-bottom:0"><div class="wrap">
+   <div class="evhead">
+    <div><h2 id="e-coll" style="font-size:26px"></h2><div class="who" id="e-who"></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="e-change">Changer de collection</button><button class="btn sm gold" id="e-recap">Récapitulatif</button></div>
+   </div>
+   <div class="mute" style="font-size:14px" id="e-progtxt"></div>
+   <div class="prog"><i id="e-prog"></i></div>
+   <div class="strip" id="e-strip" aria-label="Articles"></div>
+  </div></div>
+  <div class="band" style="padding-top:8px"><div class="wrap sheet" id="e-sheet"></div></div>
+  <div class="evnav"><button class="btn" id="e-prev">← Article précédent</button><div class="saved" id="e-saved" aria-live="polite"></div><button class="btn pri" id="e-next">Article suivant →</button></div>
+ </section>
+
+ <section id="g-recap" class="hide band"><div class="wrap" id="r-body"></div></section>
+</main>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.kpi{background:var(--soft);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font-family:Marcellus,serif;font-size:clamp(26px,3vw,34px);font-weight:400;line-height:1.1}
+.kpi span{font-size:13px;color:var(--mute)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--soft);padding:10px;border-radius:12px}
+.filters select,.filters input[type=search]{min-height:42px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--bg);font-size:15px;flex:1 1 170px;max-width:240px}@media(max-width:600px){.filters select,.filters input[type=search]{max-width:none}}
+.panel{border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:18px}
+.panel h3{font-size:22px;margin-bottom:4px}.panel .sub{font-size:14px;color:var(--mute);margin:0 0 12px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.bars{display:flex;flex-direction:column;gap:5px}
+.bar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14px}
+.bar .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar .t{height:16px;background:var(--soft);border-radius:4px;overflow:hidden}.bar .t i{display:block;height:100%;border-radius:4px}.bar .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+@media(max-width:520px){.bar{grid-template-columns:minmax(0,110px) minmax(0,1fr) 38px}}
+.c-top{background:var(--top)}.c-mid{background:var(--mid)}.c-flop{background:var(--flop)}.c-g{background:var(--green)}.c-gold{background:var(--gold)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:20px;color:#fff;white-space:nowrap}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t th{text-align:left;font-weight:600;color:var(--mute);font-size:12.5px;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+table.t td:nth-child(2){white-space:nowrap}table.t td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.t tr.cl{cursor:pointer}table.t tr.cl:hover td{background:var(--soft)}
+.th{width:40px;height:44px;object-fit:cover;border-radius:6px;background:var(--soft);display:block}
+.hm td{width:34px;height:30px;text-align:center;font-size:12px;font-weight:600;color:#fff;border:1px solid var(--bg)}
+.hm th{font-size:11.5px;font-weight:500;padding:4px;white-space:nowrap}
+.hm th.v{writing-mode:vertical-rl;transform:rotate(180deg);height:120px;text-align:left;vertical-align:bottom}
+.rank{display:grid;grid-template-columns:28px 46px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
+.rank .i{font-family:Marcellus,serif;font-size:18px;color:var(--gold)}
+.syn{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.syn article{background:var(--soft);border-radius:14px;padding:14px 16px}
+.syn h4{margin:0 0 6px;font-size:15px;color:var(--green)}.syn ul{margin:0;padding-left:18px;font-size:14px}.syn li{margin:3px 0}
+.radar{position:relative;height:340px}.radar svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute)}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.demo{background:var(--gold-soft);border:1px dashed var(--gold);padding:8px 14px;border-radius:10px;font-size:14px;margin-top:10px}
+.drawer{position:fixed;inset:0 0 0 auto;width:min(560px,100%);background:var(--bg);z-index:40;box-shadow:-10px 0 40px rgba(0,0,0,.25);overflow:auto;padding:18px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:39}
+.cm{border-top:1px solid var(--line);padding:10px 0;font-size:14px}
+</style>
+<main id="v-dashboard" class="hide">
+ <section class="band"><div class="wrap">
+  <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end">
+   <div><h1 id="d-title" style="font-size:clamp(28px,4vw,42px)">Tableau de bord produit</h1><p class="mute" id="d-subtitle" style="margin:6px 0 0"></p></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap" class="dl-only"><button class="btn sm" id="d-refresh">Actualiser</button><button class="btn sm" id="x-resp">Excel — réponses</button><button class="btn sm" id="x-syn">Excel — synthèse</button><button class="btn sm pri" id="x-pdf">Rapport PDF</button></div>
+  </div>
+  <div class="filters" style="margin-top:16px" id="d-filters">
+   <select id="f-coll" aria-label="Collection"></select><select id="f-fam" aria-label="Famille"></select><select id="f-store" aria-label="Magasin"></select><select id="f-ville" aria-label="Ville"></select><input id="f-q" type="search" placeholder="Article ou référence" aria-label="Article">
+   <label style="display:flex;gap:6px;align-items:center;font-size:14px;margin-left:auto"><input type="checkbox" id="f-demo"> Aperçu avec données fictives</label>
+  </div>
+  <div id="d-demo" class="demo hide">Aperçu avec des évaluations fictives générées dans votre navigateur, pour découvrir le tableau de bord. Rien n'est enregistré ; décochez pour revenir aux vraies réponses.</div>
+  <div class="kpis" id="d-kpis"></div>
+  <div id="d-empty" class="note hide">Aucune évaluation complète pour ces filtres pour l'instant. Les résultats apparaîtront ici dès que les gérantes auront noté des articles (ou cochez « Aperçu avec données fictives »).</div>
+  <div id="d-body">
+   <div class="panel"><h3>Synthèse et aide à la décision</h3><p class="sub">Générée automatiquement à partir des évaluations filtrées.</p><div class="syn" id="d-syn"></div></div>
+   <div class="two">
+    <div class="panel"><h3>TOP 10</h3><p class="sub">Meilleures notes moyennes</p><div id="d-top"></div></div>
+    <div class="panel"><h3>FLOP 10</h3><p class="sub">Notes moyennes les plus faibles</p><div id="d-flop"></div></div>
+   </div>
+   <div class="two">
+    <div class="panel"><h3>Note moyenne par critère</h3><p class="sub">Échelle de 1 à 5</p><div class="bars" id="d-crit"></div><h3 style="font-size:18px;margin:22px 0 4px">Couleurs les mieux notées</h3><p class="sub">Note « couleur » moyenne des articles portant ce coloris (2 avis minimum)</p><div class="bars" id="d-colors"></div></div>
+    <div class="panel"><h3>Radar des 4 critères</h3><p class="sub"><select id="d-radar-sel" class="in" style="min-height:38px;max-width:100%"></select></p><div class="radar" id="d-radar"></div><div class="legend"><span><i class="c-gold"></i>Article</span><span><i style="background:var(--mute)"></i>Moyenne des articles filtrés</span></div></div>
+   </div>
+   <div class="panel"><h3>Notes moyennes par article</h3><p class="sub">Du mieux noté au moins bien noté · couleur = classification</p><div class="legend" style="margin-bottom:10px"><span><i class="c-top"></i>TOP</span><span><i class="c-mid"></i>À AMÉLIORER</span><span><i class="c-flop"></i>FLOP</span></div><div class="bars" id="d-hist"></div><button class="btn sm" id="d-hist-more" style="margin-top:10px">Voir tous les articles</button></div>
+   <div>
+    <div class="panel"><h3>Comparaison par famille</h3><p class="sub">Note moyenne et % de recommandation</p><div class="scroll"><table class="t" id="d-fam"></table></div></div>
+    <div class="panel"><h3>Classement par magasin et par ville</h3><p class="sub">Note moyenne attribuée — révèle les magasins plus ou moins exigeants</p><div class="scroll"><table class="t" id="d-store"></table></div><div class="bars" id="d-ville" style="margin-top:14px"></div></div>
+   </div>
+   <div class="panel"><h3>Heatmap des évaluations par magasin et par article</h3><p class="sub">Note moyenne des 4 critères · les 40 articles les plus évalués des filtres en cours</p><div class="scroll"><table class="hm" id="d-hm"></table></div></div>
+   <div class="panel"><h3>Résultats détaillés par article</h3><p class="sub">Cliquez une ligne pour voir les commentaires des gérantes · cliquez un en-tête pour trier</p><div class="scroll"><table class="t" id="d-table"></table></div></div>
+  </div>
+ </div></section>
+</main>
+
+<style>
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:14px 0 16px}
+.tabs button{border:0;background:none;padding:10px 14px;min-height:44px;cursor:pointer;font-weight:500;color:var(--mute);border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--gold)}
+.bar2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.pvp{width:96px;min-height:36px;border:1px solid var(--line);border-radius:8px;padding:0 8px;text-align:right;background:var(--bg)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:45;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}
+.modal>div{background:var(--bg);border-radius:16px;padding:20px;width:min(720px,100%)}
+</style>
+<main id="v-admin" class="hide">
+ <section class="band"><div class="wrap">
+  <h1 style="font-size:clamp(28px,4vw,42px)">Administration — Équipe Produit</h1>
+  <div class="tabs" role="tablist" id="a-tabs">
+   <button role="tab" data-t="art" aria-selected="true">Articles</button>
+   <button role="tab" data-t="imp">Import Excel</button>
+   <button role="tab" data-t="sto">Magasins</button>
+   <button role="tab" data-t="suivi">Suivi des évaluations</button>
+   <button role="tab" data-t="par">Paramètres</button>
+  </div>
+  <div id="a-art">
+   <div class="bar2"><input id="a-q" type="search" class="in" placeholder="Rechercher un article" style="flex:1;min-width:180px"><select id="a-coll" class="in"></select><select id="a-fam" class="in"></select><button class="btn pri" id="a-new">+ Nouvel article</button></div>
+   <p class="mute" id="a-count" style="font-size:14px;margin:0 0 6px"></p>
+   <div class="scroll"><table class="t" id="a-table"></table></div>
+  </div>
+  <div id="a-imp" class="hide">
+   <div class="note"><b>Importer ou mettre à jour des articles depuis Excel.</b> Une ligne par article. Colonnes reconnues (l'ordre importe peu) : Référence, Désignation, Famille, Collection, Thème, PVP, Matière, Couleur, Taille, Caractéristiques, Actif. Une référence déjà connue met l'article à jour (seules les cellules remplies sont prises en compte) ; une nouvelle référence crée un article. Astuce : exportez le catalogue actuel, ajoutez les prix dans la colonne PVP, puis réimportez-le.</div>
+   <div class="note" style="margin-top:10px">Autre possibilité : cliquez sur « Copier le catalogue dans Google Sheets », puis saisissez les PVP directement dans l'onglet « Articles » du Google Sheet. Les changements apparaissent au rechargement de l'application.</div>
+   <div class="bar2" style="margin-top:14px"><button class="btn" id="imp-sheet">Copier le catalogue dans Google Sheets</button><button class="btn" id="imp-tpl">Exporter le catalogue (modèle Excel)</button><label class="btn pri" style="cursor:pointer">Choisir un fichier Excel<input type="file" id="imp-file" accept=".xlsx,.xls,.csv" class="hide"></label></div>
+   <div id="imp-prev"></div>
+  </div>
+  <div id="a-sto" class="hide">
+   <p class="mute">Les gérantes choisissent leur magasin dans cette liste. Avec un code d'accès, seule la personne qui connaît le code peut répondre pour ce magasin : communiquez-le à chaque gérante avec le lien. Tant que la liste est vide, la saisie du magasin est libre et aucun code n'est demandé.</p>
+   <form class="bar2" id="s-form"><input id="s-nom" class="in" placeholder="Nom du magasin" required style="flex:1;min-width:160px"><input id="s-ville" class="in" placeholder="Ville" required style="flex:1;min-width:140px"><input id="s-code" class="in" placeholder="Code d'accès (facultatif)" style="flex:1;min-width:150px"><button type="button" class="btn" id="s-gen">Générer un code</button><button class="btn pri">Ajouter</button></form>
+   <div class="scroll"><table class="t" id="s-table"></table></div>
+  </div>
+  <div id="a-suivi" class="hide"><div class="scroll"><table class="t" id="su-table"></table></div></div>
+  <div id="a-par" class="hide">
+   <p class="mute">Règles de classification appliquées à chaque article (moyenne des 4 critères, sur 5).</p>
+   <form id="p-form" class="grid2" style="max-width:720px">
+    <label class="f">TOP : note moyenne minimale<input id="p-topMin" type="number" step="0.05" min="1" max="5"></label>
+    <label class="f">TOP : % de recommandation minimal<input id="p-topReco" type="number" step="1" min="0" max="100"></label>
+    <label class="f">FLOP : note moyenne inférieure à<input id="p-flopMax" type="number" step="0.05" min="1" max="5"></label>
+    <label class="f">FLOP : % de recommandation inférieur à<input id="p-flopReco" type="number" step="1" min="0" max="100"></label>
+    <label class="f">Seuil d'alerte d'un critère (problème de prix, qualité…)<input id="p-weak" type="number" step="0.05" min="1" max="5"></label>
+    <label class="f">Nombre minimal d'évaluations pour classer un article<input id="p-minN" type="number" step="1" min="1" max="50"></label>
+    <div><button class="btn pri">Enregistrer les paramètres</button> <span id="p-ok" class="mute"></span></div>
+   </form>
+   <div class="panel" style="max-width:720px;border-color:var(--flop)">
+    <h3>Nouvelle campagne : repartir à zéro</h3>
+    <p class="sub">Efface toutes les réponses des gérantes et le suivi, pour relancer le questionnaire (nouvelle collection, nouvelle saison). Le catalogue, les PVP, les magasins, leurs codes et les paramètres sont conservés. Les brouillons restés sur les téléphones des gérantes sont effacés automatiquement à leur prochaine ouverture.</p>
+    <label style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="nc-arch" checked style="width:20px;height:20px"> Conserver une copie des réponses actuelles dans un onglet « Archive » du Google Sheet</label>
+    <button class="btn" id="nc-go" type="button" style="color:var(--flop);border-color:var(--flop)">Démarrer une nouvelle campagne</button>
+    <p id="nc-msg" class="mute" role="status"></p>
+   </div>
+  </div>
+ </div></section>
+</main>
+<main id="v-login" class="hide"><section class="band"><div class="idcard" style="max-width:460px">
+ <h1 style="font-size:32px;margin-bottom:8px">Espace équipe Produit</h1><p class="mute">Saisissez la clé administrateur (onglet « Paramètres » du Google Sheet).</p>
+ <form id="adm-form"><label class="f">Clé administrateur<input id="adm-key" type="password" autocomplete="current-password" required></label><p id="adm-err" role="alert" style="color:var(--flop)"></p><button class="btn pri" id="adm-go">Se connecter</button> <a href="#gerante" class="btn">Retour</a></form>
+</div></section></main>
+<footer style="text-align:center;padding:24px 14px 90px;font-size:13px" class="mute">DIAMANTINE · Évaluation des collections · <a href="#dashboard" style="color:inherit">Espace équipe Produit</a></footer>
+<div id="layer"></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
