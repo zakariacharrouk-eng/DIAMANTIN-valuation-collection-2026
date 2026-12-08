@@ -15,9 +15,9 @@ const num = v => { if(v==null || v==='') return null; if(typeof v==='number') re
 const LS = { get(k,d){ try{ const v = localStorage.getItem(k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
 const CRIT = [
   ['prix','PRIX','Comment évaluez-vous le positionnement du prix par rapport à la clientèle de votre magasin ?', ['Beaucoup trop cher','Trop cher','Acceptable','Bien positionné','Très attractif']],
-  ['qualite','QUALITÉ','Comment jugez-vous la qualité globale de l\'article et de ses finitions ?'],
-  ['matiere','MATIÈRE','Comment évaluez-vous la matière, son toucher, son confort et sa qualité perçue ?'],
-  ['couleur','COULEUR','Comment jugez-vous le choix et l\'attractivité de la couleur ?']];
+  ['qualite','QUALITÉ','Comment jugez-vous la qualité globale de l\'article et de ses finitions ?',['Trés Bonne Qualité','Bonne Qualité','Acceptable','Mauvaise Qualié','Très Mauvaise Qualité']],
+  ['matiere','MATIÈRE','Comment évaluez-vous la matière, son toucher, son confort et sa qualité perçue ?',['Trés bonne Matière','Bonne Matière','Acceptable','Mauvaise matière','Très Mauvaise Matière']],
+  ['couleur','COULEUR','Comment jugez-vous le choix et l\'attractivité de la couleur ?',['Trés bonne Couleurs','Bonne couleurs','Acceptable','Mauvaise couleurs','Couleur Innaproprié']];
 const SCALE = ['Très insuffisant','Insuffisant','Moyen','Bon','Excellent'];
 const DEF = {topMin:4, topReco:70, flopMax:2.75, flopReco:40, weak:3, minN:1};
 const CLS = {top:['TOP','c-top'], mid:['À AMÉLIORER','c-mid'], flop:['FLOP','c-flop'], na:['Trop peu d\'avis','']};
